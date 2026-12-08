@@ -1,0 +1,56 @@
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Pick version
+        id: version
+        env:
+          TZ: Europe/Istanbul
+        run: |
+          day=$(date +%y.%m.%d)
+          echo "value=$day.$(( $(git tag -l "$day.*" | wc -l) + 1 ))" >> "$GITHUB_OUTPUT"
+
+      - name: Read changelog
+        run: |
+          awk '/^## Unreleased$/ { found = 1; next } /^## / { found = 0 } found' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "Nothing under ## Unreleased in CHANGELOG.md"; exit 1; }
+
+      - name: Build
+        run: ./gradlew build -Pversion=${{ steps.version.outputs.value }}
+
+      - name: Update changelog
+        run: |
+          sed -i "s/^## Unreleased$/## Unreleased\n\n## ${{ steps.version.outputs.value }}/" CHANGELOG.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Release ${{ steps.version.outputs.value }}"
+          git push
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.version.outputs.value }}" \
+            "apps/paper/build/libs/uru-paper-${{ steps.version.outputs.value }}.jar" \
+            --title "Uru ${{ steps.version.outputs.value }}" \
+            --notes-file notes.md \
+            --target "$(git rev-parse HEAD)"
