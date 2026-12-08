@@ -1,0 +1,11 @@
+[versions]
+paper-api = "1.21.11-R0.1-SNAPSHOT"
+run-paper = "3.1.0"
+log4j = "2.24.3"
+
+[libraries]
+paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper-api" }
+log4j-core = { module = "org.apache.logging.log4j:log4j-core", version.ref = "log4j" }
+
+[plugins]
+run-paper = { id = "xyz.jpenilla.run-paper", version.ref = "run-paper" }

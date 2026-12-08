@@ -1,0 +1,10 @@
+.gradle/
+.kotlin/
+build/
+run/
+.idea/
+*.iml
+examples/
+AGENTS.md
+progress.md
+.agents/

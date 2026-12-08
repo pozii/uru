@@ -1,0 +1,15 @@
+name: Uru
+version: '${version}'
+main: io.github.pozii.uru.paper.UruPaper
+api-version: '1.21'
+description: Develop your Minecraft ecosystem the easiest way
+website: https://github.com/pozii/uru
+commands:
+  uru:
+    description: Manage Uru development projects
+    usage: /uru help
+    permission: uru.use
+permissions:
+  uru.use:
+    description: Use Uru and receive its messages
+    default: op
