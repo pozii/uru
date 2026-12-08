@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 26.12.09.1
+
 First release of Uru for Paper servers.
 
 - Add your plugin project with `/uru add` and Uru watches it. When you save, it builds and loads the new version on your local server without a restart.
